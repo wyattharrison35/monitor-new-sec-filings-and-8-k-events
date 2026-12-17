@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>How to Monitor New SEC Filings and 8-K Events</title>
+  <meta name="description" content="Learn how to monitor new SEC filings for customers, suppliers and holdings: which 8-K items matter, how EDGAR Atom feeds work, and a routine to follow.">
+  <style>
+    :root {
+      --text: #1f2937;
+      --muted: #4b5563;
+      --heading: #0f3d7a;
+      --border: #d1d5db;
+      --bg-soft: #f8fafc;
+      --link: #0b57d0;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      color: var(--text);
+      background: #ffffff;
+      line-height: 1.7;
+      font-size: 16px;
+    }
+    main {
+      max-width: 820px;
+      margin: 0 auto;
+      padding: 36px 20px 64px;
+    }
+    h1 {
+      font-size: 2rem;
+      line-height: 1.25;
+      color: var(--heading);
+      margin: 0 0 18px;
+      font-weight: 700;
+    }
+    h2 {
+      font-size: 1.48rem;
+      line-height: 1.3;
+      color: var(--heading);
+      margin: 36px 0 14px;
+      font-weight: 700;
+    }
+    h3 {
+      font-size: 1.2rem;
+      line-height: 1.35;
+      color: var(--heading);
+      margin: 26px 0 10px;
+      font-weight: 600;
+    }
+    h4 {
+      font-size: 1.05rem;
+      color: var(--heading);
+      margin: 18px 0 6px;
+      font-weight: 600;
+    }
+    p {
+      margin: 0 0 14px;
+    }
+    ul, ol {
+      margin: 0 0 18px;
+      padding-left: 24px;
+    }
+    li {
+      margin-bottom: 8px;
+    }
+    a {
+      color: var(--link);
+      text-decoration: underline;
+    }
+    a:hover {
+      text-decoration: none;
+    }
+    .article-figure {
+      margin: 24px 0 12px;
+      text-align: center;
+    }
+    .article-figure img, img {
+      max-width: 100%;
+      height: auto;
+      border-radius: 6px;
+    }
+    .table-wrap {
+      overflow-x: auto;
+      margin: 20px 0 24px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.95rem;
+    }
+    th, td {
+      border: 1px solid var(--border);
+      padding: 10px 12px;
+      text-align: left;
+      vertical-align: top;
+    }
+    th {
+      background: var(--bg-soft);
+      font-weight: 600;
+      color: #111827;
+    }
+    tr:nth-child(even) td {
+      background: #fcfcfd;
+    }
+  </style>
+</head>
+<body>
+  <main>
+        <h1>How to Monitor New SEC Filings and Catch 8-K Events Before They Surprise You</h1>
+    <p>You manage an account, buy from a supplier, or follow a holding. One morning a colleague asks whether you saw that the company replaced its chief financial officer, lost its auditor, or ended a major contract. You did not. The filing was public for a week, and nobody on your side had a reason to look.</p>
+    <p>That is a routing problem, not an information problem. Public companies in the United States report many significant events on Form 8-K, and those reports are free to read on the SEC&#x27;s EDGAR system. What is usually missing is a short list of the right companies, a feed that shows when something new arrives, a rule for which events deserve attention, and a named person who checks.</p>
+    <p>This guide builds that system without paid software. You will learn which 8-K items matter for a customer, supplier or investment, what the 8-K can and cannot tell you, how SEC Atom feeds behave inside a feed reader, what a browser-based filing tool does and does not do, and how to turn all of it into a routine that takes minutes rather than hours. It is written for analysts, account managers, procurement leads and anyone else who gets blamed for &quot;not knowing.&quot;</p>
+    <figure class="article-figure"><img src="images/image1.png" alt="MOT guide illustration" loading="lazy"></figure>
+    <p><em>Four parts turn public filings into timely warnings: a watchlist, a feed, a triage rule and an owner.</em></p>
+    <h2>Why Material Events Reach You Late</h2>
+    <p>Late discovery rarely comes from one big failure. It comes from several small delays stacked on top of each other, and each one has a different fix. Before you set up any tool, work out which delays you actually have.</p>
+    <h3>The delay chain from event to desk</h3>
+    <p>An event happens. The company decides whether it has to report it and prepares the disclosure. The filing reaches EDGAR. Someone on your side notices it, understands it, and tells the person who needs to act. You control nothing before the filing and nearly everything after it.</p>
+    <div class="table-wrap"><table><thead><tr><th><strong>Stage</strong></th><th><strong>What causes delay</strong></th><th><strong>Can you shorten it</strong></th><th><strong>How</strong></th></tr></thead><tbody><tr><td>Event to filing</td><td>Legal deadline and company preparation</td><td>No</td><td>Know the deadline so you read the timing correctly</td></tr><tr><td>Filing to notice</td><td>Nobody is watching this company</td><td>Yes</td><td>Put it on a watchlist with a feed</td></tr><tr><td>Notice to understanding</td><td>The reader does not know the item numbers</td><td>Yes</td><td>Use a one-page triage rule</td></tr><tr><td>Understanding to action</td><td>No owner or no threshold</td><td>Yes</td><td>Name a person and a next step for each tier</td></tr></tbody></table></div>
+    <p>Most teams that believe they need faster data actually have the second, third or fourth problem. A filing that sat unread for six days was not slow. It was unrouted.</p>
+    <h3>News alerts are a filter you did not choose</h3>
+    <p>Many people rely on search alerts or headlines. Those work for large, widely covered companies and dramatic events. They work poorly for a mid-sized supplier whose credit agreement amendment or auditor change never becomes a story. A news editor decides what is interesting to a general audience. Your question is different: does this change what you should do about your exposure to this company?</p>
+    <p>An 8-K skips the editor. It is the company&#x27;s own report, filed under rules that name specific events. It is often dry, and dryness is why it gets ignored by people who would care a great deal about its contents.</p>
+    <h3>The three relationships that change what matters</h3>
+    <p>The same filing means different things depending on why you follow the company. Decide which relationship applies before you decide what to watch.</p>
+    <ul>
+    <li><strong>Customer:</strong> you care about its ability and willingness to pay, who approves your renewal, and whether it is being acquired, restructured or cutting a business line.</li>
+    <li><strong>Supplier:</strong> you care about continuity, so bankruptcy, plant exits, cyber incidents, lost material agreements and changes of control come first.</li>
+    <li><strong>Holding:</strong> you care about anything that changes your view of the company, including results, financing, share issuance, accounting problems and governance.</li>
+    </ul>
+    <p>A company can be more than one of these at once. If it is, watch it under the strictest of the three.</p>
+    <h3>A quick diagnostic for your own team</h3>
+    <p>Take the last two events that surprised you. For each one, write down the date the company filed, the date someone on your team first saw it, and the date someone acted. If the first gap is large, you have a watching problem. If the second gap is large, you have a triage or ownership problem. Twenty minutes of this tells you which parts of this guide to start with.</p>
+    <h2>What an 8-K Is and What It Will Not Tell You</h2>
+    <p>Form 8-K is the SEC&#x27;s current report. A domestic public company uses it to report specified events between its quarterly and annual reports. The <a href="https://www.sec.gov/about/forms/form8-k.pdf">official Form 8-K and its instructions</a> list those events by numbered item, and the item number is the fastest clue to what a filing is about. For a longer item-by-item walkthrough, EDGARScout has a plain-English <a href="https://edgarscout.com/sec-forms/8-k/">guide to Form 8-K items and deadlines</a>.</p>
+    <h3>The four-business-day rule and its limits</h3>
+    <p>The general rule is that an 8-K is due within four business days after the event. If the event falls on a Saturday, Sunday or a holiday when the Commission is closed, the period begins on, and includes, the next business day.</p>
+    <p>So &quot;new filing&quot; does not mean &quot;new event.&quot; A report that appears on a Thursday may describe something that happened the previous Friday. Read the date of earliest event reported on the cover page every time.</p>
+    <p>Some items run on a different clock. Item 1.05, for material cybersecurity incidents, counts from the day the company determines the incident is material, not the day it happened or was discovered. Disclosures made only to satisfy Regulation FD follow that regulation&#x27;s timing. Item 5.08 counts from the day the company determines its expected meeting date. Certain other items have their own wording, so check the form before you accuse anyone of filing late.</p>
+    <h3>Filing date, event date and acceptance time</h3>
+    <p>Three dates get mixed up constantly. The event date is when the thing happened, as reported on the cover. The acceptance date and time is when EDGAR took the submission. The filing date is the legal date assigned to it.</p>
+    <p>EDGAR accepts filings on business days from 6:00 a.m. to 10:00 p.m. Eastern Time. According to the SEC&#x27;s page on <a href="https://www.sec.gov/search-filings/edgar-search-assistance/accessing-edgar-data">accessing EDGAR data</a>, filings submitted after 5:30 p.m. Eastern are disseminated the next business day, with a 10:00 p.m. cutoff for ownership Forms 3, 4 and 5. For your 8-K watching, that means a morning check is worth having even if you also checked the previous afternoon.</p>
+    <div class="table-wrap"><table><thead><tr><th><strong>Date on your screen</strong></th><th><strong>What it answers</strong></th><th><strong>Use it for</strong></th></tr></thead><tbody><tr><td>Date of earliest event reported</td><td>When did this happen</td><td>Building a timeline and judging how old the news is</td></tr><tr><td>Acceptance date and time</td><td>When did EDGAR take it</td><td>Working out when you could first have seen it</td></tr><tr><td>Filing date</td><td>What is the official date of the report</td><td>Citing the filing in notes and memos</td></tr></tbody></table></div>
+    <h3>Who never files an 8-K</h3>
+    <p>This is the most important limit, and it catches people early. If your counterparty does not file, a feed will stay silent forever, and silence looks exactly like good news.</p>
+    <ul>
+    <li>Private companies with no SEC reporting obligation generally file no 8-Ks at all.</li>
+    <li>Foreign private issuers furnish Form 6-K instead of filing Form 8-K.</li>
+    <li>Registered investment funds use their own forms rather than the 8-K.</li>
+    <li>A subsidiary may not file separately even though its parent does.</li>
+    <li>A company that has left the reporting system stops filing.</li>
+    </ul>
+    <p>For each name on your list, confirm that it has filed an 8-K or a 6-K recently. If it has not, mark it &quot;not covered by filings&quot; and use another source for it, such as trade press, credit reports, court records or your own payment data.</p>
+    <h3>Materiality leaves room for judgment</h3>
+    <p>Many items apply only when something is material to the reporting company. A contract that is huge for your business may be small for your customer, and its loss may never be reported. The reverse also happens: an agreement that looks routine to you can be material to a small supplier.</p>
+    <p>Treat the 8-K as a reliable record of what a company reported, not as a complete record of what happened. Your own signals, such as slower payments, missed shipments and unanswered calls, still matter. A filing can confirm them or explain them. Its absence cannot dismiss them.</p>
+    <h3>Filed versus furnished</h3>
+    <p>Some 8-K information is &quot;furnished&quot; instead of &quot;filed,&quot; most notably earnings releases under Item 2.02 and Regulation FD material under Item 7.01. The distinction affects legal liability and how the material is carried into other filings. For monitoring purposes, read both. A furnished press release can contain the sentence that matters most to you, such as a cut to guidance or the closing of a product line.</p>
+    <h2>The 8-K Items That Matter for Your Relationship</h2>
+    <p>You do not need to memorize the whole form. You need to know which item numbers should interrupt your day and which can wait for a weekly review.</p>
+    <h3>How the numbering works</h3>
+    <p>The first digit gives the subject. Section 1 covers the business and its operations, Section 2 financial information, Section 3 securities and trading markets, Section 4 accountants and financial statements, Section 5 governance and management, Section 6 asset-backed securities, Section 7 Regulation FD, Section 8 other events and Section 9 financial statements and exhibits.</p>
+    <p>Most operating companies you follow will never use Section 6. Item 9.01 appears on many filings because it lists the attached exhibits, so it tells you to open the attachments, not what the event was.</p>
+    <figure class="article-figure"><img src="images/image2.png" alt="MOT guide illustration" loading="lazy"></figure>
+    <p><em>Grouping items by the question they answer is easier than memorizing numbers.</em></p>
+    <h3>Items for watching a customer</h3>
+    <p>When money is owed to you, start with cash and decision makers.</p>
+    <div class="table-wrap"><table><thead><tr><th><strong>Item</strong></th><th><strong>What it reports</strong></th><th><strong>Why an account manager cares</strong></th></tr></thead><tbody><tr><td>1.01</td><td>Entry into a material definitive agreement</td><td>New financing, a large partnership or a merger agreement can change budgets</td></tr><tr><td>1.02</td><td>Termination of a material definitive agreement</td><td>A lost contract may reduce what your customer needs from you</td></tr><tr><td>1.03</td><td>Bankruptcy or receivership</td><td>Credit terms and open invoices need legal review immediately</td></tr><tr><td>2.02</td><td>Results of operations and financial condition</td><td>Revenue pressure and outlook affect renewal timing</td></tr><tr><td>2.04</td><td>Events that accelerate or increase an obligation</td><td>A default or acceleration is a direct warning about ability to pay</td></tr><tr><td>2.05</td><td>Costs of exit or disposal activities</td><td>Layoffs or a closing unit may include your buyer</td></tr><tr><td>5.02</td><td>Director and officer departures and appointments</td><td>Your sponsor or final approver may be leaving</td></tr></tbody></table></div>
+    <p>Do not treat Item 5.02 as one thing. The item covers director departures, officer departures, appointments and certain compensation arrangements. A filing about a bonus plan and a filing about a chief financial officer resigning carry the same item number. Open it and read.</p>
+    <h3>Items for watching a supplier</h3>
+    <p>Continuity is the question. Can this company keep delivering, and will its terms change?</p>
+    <p>Item 1.03 is the clearest signal. Item 1.05 matters if the supplier holds your data or connects to your systems, because a material incident there can become your incident. Item 2.01 reports a completed acquisition or disposition of a significant amount of assets, which may mean the unit that makes your part now has a new owner. Item 2.05 can announce a plan that closes the facility you buy from. Item 5.01 reports a change in control.</p>
+    <p>Item 2.06, a material impairment, is a quieter signal that the company now believes an asset is worth much less than recorded. Item 1.02 can matter if the terminated agreement was a license or supply arrangement your vendor depends on. For suppliers in mining, Item 1.04 covers certain mine safety orders and notices.</p>
+    <p>If cyber exposure is your main concern, read this explainer on <a href="https://edgarscout.com/guides/sec-cybersecurity-disclosure-rules/">SEC cybersecurity disclosure rules</a> before you write your escalation rule. Note that a company may also mention an incident under Item 8.01, for instance when it has not determined that the incident is material, so do not filter on 1.05 alone.</p>
+    <h3>Items for watching a holding</h3>
+    <p>For an investment, add the items that change the share count, the listing or your confidence in the figures.</p>
+    <p>Item 3.01 reports a delisting notice, a failure to meet a continued listing standard or a transfer of listing. Item 3.02 reports unregistered sales of equity, subject to size thresholds: generally at least 1 percent of the outstanding shares of the class, or 5 percent for a smaller reporting company. Item 3.03 reports material changes to the rights of security holders. Item 4.02 says previously issued financial statements, or a related audit report or interim review, should no longer be relied upon. Item 5.07 reports shareholder vote results.</p>
+    <p>None of these tells you what the security is worth or what to do with it. They tell you that something you assumed may have changed.</p>
+    <h3>Combinations that deserve a second look</h3>
+    <p>One item can have a harmless explanation. Two or three close together are a different matter. Watch for these patterns over a 90-day window.</p>
+    <ul>
+    <li>A chief financial officer departure under Item 5.02 and an auditor change under Item 4.01.</li>
+    <li>An auditor change and a non-reliance notice under Item 4.02.</li>
+    <li>A new debt obligation under Item 2.03 followed by an acceleration event under Item 2.04.</li>
+    <li>An exit plan under Item 2.05 and an impairment under Item 2.06.</li>
+    <li>A material agreement under Item 1.01 followed by a change of control under Item 5.01.</li>
+    </ul>
+    <p>A pattern is a reason to ask questions, not proof of wrongdoing or distress. Companies change auditors and officers for ordinary reasons. Record the facts and the company&#x27;s stated explanation, then decide what you need to verify.</p>
+    <h3>Items you can batch</h3>
+    <p>Item 5.07 vote results, Item 5.05 code of ethics changes, Item 5.04 benefit plan trading suspensions and many Item 5.03 bylaw amendments rarely change your next action as a customer or buyer. Item 7.01 presentations and routine Item 8.01 announcements usually can wait for a weekly pass. &quot;Batch&quot; does not mean &quot;ignore.&quot; Item 8.01 is a catch-all, and companies sometimes put important news there, so skim the headline before you set it aside.</p>
+    <h2>Build a Watchlist You Can Actually Maintain</h2>
+    <p>A watchlist fails in two ways: it is missing the company that matters, or it is so long that nobody reads the results. Both are fixable in an afternoon.</p>
+    <h3>Start with exposure, not familiarity</h3>
+    <p>List companies by what you would lose if something went wrong. For customers, use open receivables, annual revenue and strategic value. For suppliers, ask how long replacement would take and whether you have a second source. For holdings, use position size and how closely the thesis depends on a single fact.</p>
+    <p>Famous names tend to crowd these lists because people think of them first. A small sole-source supplier belongs above a household-name customer that pays on time and represents a sliver of revenue.</p>
+    <div class="table-wrap"><table><thead><tr><th><strong>Tier</strong></th><th><strong>Who goes here</strong></th><th><strong>Check frequency</strong></th><th><strong>Starting size</strong></th></tr></thead><tbody><tr><td>Critical</td><td>Failure would hurt you within weeks</td><td>Every business day</td><td>5 to 15</td></tr><tr><td>Important</td><td>Failure would be painful but manageable</td><td>Twice a week</td><td>15 to 30</td></tr><tr><td>Aware</td><td>Useful context only</td><td>Weekly or monthly</td><td>Whatever you will really review</td></tr></tbody></table></div>
+    <p>The sizes are suggestions, not rules. The test is whether the owner can clear the list in the time they actually have.</p>
+    <h3>Identify each company by CIK</h3>
+    <p>Company names are messy. Brands differ from legal names, parents differ from subsidiaries, and several filers can have similar names. EDGAR identifies every filer by a Central Index Key, or CIK. Record the CIK once and use it everywhere.</p>
+    <p>For example, Apple Inc. is CIK 0000320193, ticker AAPL. You can search a name, ticker or number with the <a href="https://edgarscout.com/cik-lookup/">free CIK lookup</a>. After you find a candidate, confirm it by checking the filer&#x27;s recent forms. A real operating company that is current in its reporting will show periodic reports such as 10-Ks and 10-Qs. If you see only an old Form D or a handful of ownership reports, you may have the wrong entity or a company that does not file 8-Ks.</p>
+    <figure class="article-figure"><img src="images/image3.png" alt="MOT guide illustration" loading="lazy"></figure>
+    <p><em>A watchlist entry is finished only when you know the filer reports the events you care about.</em></p>
+    <h3>Handle parents, subsidiaries and private names</h3>
+    <p>Your contract may be with a subsidiary that never files. Look for the parent in the company&#x27;s own website, contract paperwork or the subsidiary exhibit attached to many annual reports. Then add the parent, and write a note that events affecting your subsidiary may be too small to be material to the parent.</p>
+    <p>If there is no public filer anywhere in the chain, say so on the list. &quot;No SEC coverage&quot; is a useful entry. It tells the next person that the empty feed is expected and that another source is needed.</p>
+    <h3>The fields worth keeping</h3>
+    <p>A spreadsheet is enough. Use one row per company with these fields:</p>
+    <ul>
+    <li>Legal name and any brand names your colleagues use.</li>
+    <li>CIK and ticker, if there is one.</li>
+    <li>Relationship: customer, supplier, holding, or more than one.</li>
+    <li>Tier and the named owner.</li>
+    <li>Forms to watch: usually 8-K, or 6-K for a foreign private issuer.</li>
+    <li>Fiscal year end, which helps you anticipate reporting season.</li>
+    <li>Date of the last filing you reviewed.</li>
+    </ul>
+    <p>That last field is what keeps you honest. It shows where you stopped, so a vacation or a busy week does not leave a silent gap.</p>
+    <h3>Use industry codes to find names you missed</h3>
+    <p>Events often cluster in an industry. If one supplier of a component reports trouble, you may want to know who else makes it. EDGAR assigns filers a Standard Industrial Classification code, and you can <a href="https://edgarscout.com/sic-code/">look up SIC codes</a> to find the relevant one and related companies. Apple, for instance, is under SIC 3571, electronic computers.</p>
+    <p>Treat the code as a starting point. It reflects a broad classification, and a company with several businesses has to fit under one label.</p>
+    <h2>How SEC Atom Feeds Work in a Feed Reader</h2>
+    <p>A feed is a URL that returns a machine-readable list. Your feed reader asks for it on a schedule and shows you entries it has not seen. EDGAR&#x27;s company search feeds are Atom documents, though people usually call them RSS feeds. Ordinary readers handle both formats, so the label rarely matters unless you are writing code.</p>
+    <p>The SEC&#x27;s <a href="https://www.sec.gov/about/rss-feeds">RSS feeds page</a> explains that you can subscribe to a company search to receive that company&#x27;s most recent filings, and filter it by filing type.</p>
+    <h3>Anatomy of a company feed URL</h3>
+    <p>A per-company feed address looks like this, shown for Apple&#x27;s 8-K filings: https://www.sec.gov/cgi-bin/browse-edgar?action=getcompany&amp;CIK=0000320193&amp;type=8-K&amp;dateb=&amp;owner=include&amp;count=40&amp;output=atom</p>
+    <div class="table-wrap"><table><thead><tr><th><strong>Part of the address</strong></th><th><strong>What it does</strong></th><th><strong>What to change</strong></th></tr></thead><tbody><tr><td>action=getcompany</td><td>Asks for one filer&#x27;s filings</td><td>Leave as is</td></tr><tr><td>CIK=0000320193</td><td>Picks the company</td><td>Replace with your company&#x27;s CIK</td></tr><tr><td>type=8-K</td><td>Limits the form type</td><td>Use 6-K for a foreign private issuer, or leave blank for all</td></tr><tr><td>count=40</td><td>Caps how many entries come back</td><td>Usually leave as is</td></tr><tr><td>output=atom</td><td>Returns a feed instead of a web page</td><td>Keep it, or your reader has nothing to parse</td></tr></tbody></table></div>
+    <p>Copy the address exactly. If you delete the last part, the same address returns a page for humans, and most readers will either reject it or show nothing useful.</p>
+    <h3>The type filter matches the start of the form code</h3>
+    <p>The type setting in these feed addresses works as a prefix match. Asking for 8-K also brings in 8-K/A, which is an amendment, and other form codes that begin the same way. That is usually what you want, because an amendment can add the very details the first report left out.</p>
+    <p>The same behavior can surprise you with very short codes. A request for type 4, intended for insider transaction reports, can also pull in other forms whose codes start with 4, such as 424B prospectuses. If a feed shows entries you did not expect, this is the first thing to check.</p>
+    <h3>What an entry gives you and what it does not</h3>
+    <p>An entry tells you a filing exists and links you to it, with the form type and date information. Do not count on your reader to show which 8-K item was reported, and never treat an entry title as a summary of the event. Open the filing, look at the item numbers and then read.</p>
+    <p>This matters for filtering rules. A keyword rule such as &quot;highlight entries containing 1.03&quot; only works if that text is in what your reader downloads. Test it against a past filing before you trust it. A rule that silently matches nothing is worse than no rule.</p>
+    <figure class="article-figure"><img src="images/image4.png" alt="MOT guide illustration" loading="lazy"></figure>
+    <p><em>A feed does not push anything to you. Your reader has to ask, and you have to look.</em></p>
+    <h3>A feed is a rolling window, not a mailbox</h3>
+    <p>Each request returns the most recent matching filings. The feed does not know what you have read. Your reader tracks that, using each entry&#x27;s identifier. If your reader is off for a long stretch and the company files more than the feed returns, the older ones will have scrolled out of the window.</p>
+    <p>For a single company&#x27;s 8-Ks that is unlikely over a few days. For an unfiltered feed at a company with many insider reports, it is much more plausible. Filter by form, and when you return from a long absence, check the filing history rather than relying on unread counts.</p>
+    <h3>Why your reader may get an error from SEC.gov</h3>
+    <p>This is the most common reason a feed that looks correct stays empty. The SEC asks automated tools to identify themselves in the request&#x27;s user agent, with a name and contact email, and to stay within its current maximum of 10 requests per second. Its <a href="https://www.sec.gov/about/developer-resources">developer resources page</a> also says it does not allow unclassified bots or automated tools to crawl the site.</p>
+    <p>A feed reader is an automated tool. If it sends a generic or missing user agent, SEC.gov may refuse it, often with a 403 error. Whether a given reader works depends on how that reader identifies itself, and that can change. Do not take anyone&#x27;s word for it, including a blog&#x27;s. Subscribe, then confirm that entries actually arrive.</p>
+    <div class="table-wrap"><table><thead><tr><th><strong>Symptom</strong></th><th><strong>Likely cause</strong></th><th><strong>What to try</strong></th></tr></thead><tbody><tr><td>Reader says it cannot find a feed</td><td>The address is missing output=atom or was truncated</td><td>Paste the full address again</td></tr><tr><td>403 or access error</td><td>The reader&#x27;s requests are being refused</td><td>Set a user agent with your contact email if the reader allows it, or use another reader</td></tr><tr><td>Feed subscribes but is empty</td><td>Wrong CIK, or no filings of that type</td><td>Check the company&#x27;s filing history</td></tr><tr><td>Old entries only</td><td>Company has not filed, or the reader stopped polling</td><td>Check the reader&#x27;s last successful refresh</td></tr><tr><td>Unexpected form types</td><td>Prefix matching on the type setting</td><td>Narrow the code or review the form column</td></tr></tbody></table></div>
+    <p>Desktop or self-hosted readers that let you set the user agent give you the most control. Cloud readers often do not. If your organization runs its own reader, ask whoever maintains it to set the value once and keep the polling interval modest.</p>
+    <h3>Choose a sensible refresh interval</h3>
+    <p>The general 8-K deadline is measured in business days, so checking a supplier&#x27;s feed every few seconds adds nothing for this purpose. A refresh every 15 to 60 minutes for critical names, and a few times a day for the rest, is a reasonable starting point. Multiply feeds by refreshes before you set an aggressive schedule, especially if many colleagues share one network.</p>
+    <h3>Test before you rely on it</h3>
+    <p>Run this check for every new subscription:</p>
+    <p>Open the company&#x27;s filing history and note its most recent 8-K date.</p>
+    <p>Confirm that the same filing appears in your reader.</p>
+    <p>Open the link from the reader and make sure it reaches the right company.</p>
+    <p>Write down the date you tested it.</p>
+    <p>Repeat the test monthly for critical names.</p>
+    <p>The monthly repeat catches the failure that hurts most: a feed that broke quietly and has been showing &quot;nothing new&quot; ever since.</p>
+    <h3>Your first feed, start to finish</h3>
+    <p>If you have never set one up, do a single company before you touch the rest of the list. Choose a critical name that files regularly, so you have something to check against. Look up the CIK and confirm the legal name. Open the company&#x27;s filing history and write down the date of its most recent 8-K.</p>
+    <p>Next, run the company on a filing tool or on SEC.gov and get the Atom address. In your reader, choose the option to add a subscription, paste the whole address and save. Wait for the first refresh. You should see entries, and one of them should match the date you wrote down. If nothing appears, work through the error table above before you add a second company.</p>
+    <p>Finally, name the folder after the purpose, such as critical suppliers, instead of after a person. Turn on whatever unread indicator or digest your reader offers, and decide the time of day you will look. A feed with no appointment to read it is only a tidier version of the original problem.</p>
+    <h3>Readers, email and team sharing</h3>
+    <p>A personal reader notifies one person. If the owner is away, the warning waits. For shared coverage, use a team reader account, agree on who marks items read, or keep a shared log where the reviewer records each filing. Whatever you choose, unread counts on one laptop are not a team process.</p>
+    <h2>Using the EDGARScout RSS Page Without Overestimating It</h2>
+    <p>EDGARScout&#x27;s <a href="https://edgarscout.com/rss-feed/">filing feed page</a> is a free way to look at one company&#x27;s recent filings and to get the matching SEC feed address without typing it by hand. It is useful, and it is narrower than the name &quot;RSS feed reader&quot; might suggest to you, so here is exactly how it behaves.</p>
+    <figure class="article-figure"><img src="images/image5.png" alt="MOT guide illustration" loading="lazy"></figure>
+    <p><em>The form before results: company search, a company menu, form type, number of filings and the Get Filings Feed button.</em></p>
+    <h3>The two-step walkthrough</h3>
+    <p>The screenshot shows the form with &quot;Apple&quot; typed into the first box and &quot;Apple Inc. (AAPL) - CIK 0000320193&quot; selected.</p>
+    <p>Type a company name, ticker or CIK and select Find Company.</p>
+    <p>Pick the right filer from the Select Company menu, checking the CIK beside the name.</p>
+    <p>Choose a form type. The default is All Filings, and the choices include 8-K, 10-K, 10-Q, Form 4, 13F-HR, S-1 and DEF 14A.</p>
+    <p>Choose 10, 20 or 40 most recent filings. The default is 20.</p>
+    <p>Select Get Filings Feed.</p>
+    <p>The results list the company name and CIK, then one card per filing with the form type, the filing date and a document description when one is available. Each card has an Open Filing link to that submission&#x27;s folder on SEC.gov. Beside the company name is a Raw Atom Feed link.</p>
+    <h3>The raw feed link is the part you subscribe to</h3>
+    <p>The cards on the page are a snapshot. They do not update while you sit on the page, and the page does not remember what you saw last time. To follow a company over time, copy the address behind Raw Atom Feed into your own reader.</p>
+    <p>That link goes directly to the SEC&#x27;s company feed with your chosen form type and a count of 40, whatever number you picked for the on-screen list. It is subject to everything in the previous section, including the SEC&#x27;s treatment of your reader&#x27;s requests.</p>
+    <h3>One difference that matters for amendments</h3>
+    <p>The on-screen list and the raw feed filter differently. On the page, choosing 8-K matches that exact form code, so an 8-K/A amendment is left out of the cards. The raw SEC feed uses prefix matching, so a request for 8-K includes amendments.</p>
+    <p>If you are reviewing a company on the page and care about corrections, choose All Filings and scan for both 8-K and 8-K/A. This is especially important after an 8-K that says information is not yet available and will be added later.</p>
+    <h3>What the page does not do</h3>
+    <div class="table-wrap"><table><thead><tr><th><strong>You might expect</strong></th><th><strong>What actually happens</strong></th><th><strong>What to do instead</strong></th></tr></thead><tbody><tr><td>Email or push alerts</td><td>None are sent</td><td>Use your feed reader, and check the SEC&#x27;s own options</td></tr><tr><td>A saved watchlist</td><td>Nothing is stored and there are no accounts</td><td>Keep your own spreadsheet</td></tr><tr><td>Automatic refresh</td><td>Results reflect the moment you asked</td><td>Run it again, or subscribe to the raw feed</td></tr><tr><td>Many companies at once</td><td>One company per lookup</td><td>Bookmark or subscribe per company</td></tr><tr><td>8-K item numbers on each card</td><td>Cards show form, date and description</td><td>Open the filing and read the cover</td></tr><tr><td>Complete history</td><td>The list is drawn from the company&#x27;s recent filings</td><td>Use company search or SEC.gov for older records</td></tr></tbody></table></div>
+    <p>The page reads SEC data through an intermediary service, so it can fail to load when that path or the SEC is unavailable. If you see an error, go to the company&#x27;s filing page on SEC.gov rather than assuming there is nothing new.</p>
+    <h3>Where it fits in a routine</h3>
+    <p>Use the page for setup and spot checks. It helps you confirm the right company, see how often it files, and grab a feed address. Before a customer call or a supplier review, run the company with All Filings and 40 entries and read down the list. For continuous watching, rely on the subscriptions you tested.</p>
+    <p>For a broader view of one filer&#x27;s documents, the <a href="https://edgarscout.com/company-search/">company filing search</a> lets you search by name, ticker or CIK and filter by form, which is handy when you need a particular annual report to compare against a new event.</p>
+    <h2>Read a New 8-K in Ten Minutes</h2>
+    <p>A feed gets you to the door. The next skill is reading quickly without missing the point. Use the same order every time, so speed comes from habit rather than skipping.</p>
+    <h3>Minute one: the cover page</h3>
+    <p>Confirm the company name and CIK. Check whether the form is an 8-K or an 8-K/A. Note the date of earliest event reported and compare it with the filing date. Look at the checked boxes near the top, which can show that the filing also serves as a merger or tender offer communication.</p>
+    <h3>Minute two: the item list</h3>
+    <p>Find every item number, not just the first. A single filing can report several events. Sort it into your tier using the highest-priority item present. Item 9.01 alone tells you nothing about urgency.</p>
+    <h3>Minutes three to six: the item text</h3>
+    <p>Read each item for facts that the rule requires. Copy them down as short statements: who, what, when, how much, and what happens next. Separate these from the company&#x27;s characterizations. &quot;The agreement was terminated effective on a stated date&quot; is a fact. &quot;The company remains confident&quot; is a view.</p>
+    <p>Watch the wording around departures. Item 5.02 distinguishes a director who leaves over a disagreement, or is removed for cause, from an ordinary departure. If a director furnished written correspondence about a disagreement, it is filed as an exhibit.</p>
+    <h3>Minutes six to nine: the exhibits</h3>
+    <p>The body often summarizes. The exhibit carries the detail. Look for these:</p>
+    <div class="table-wrap"><table><thead><tr><th><strong>Exhibit</strong></th><th><strong>Usually contains</strong></th><th><strong>Look for</strong></th></tr></thead><tbody><tr><td>2.1</td><td>Acquisition or merger agreement</td><td>Closing conditions and expected timing</td></tr><tr><td>10.1</td><td>Material contract such as a credit or employment agreement</td><td>Covenants, termination rights and change-of-control clauses</td></tr><tr><td>16.1</td><td>Former auditor&#x27;s letter</td><td>Whether the auditor agrees with the company&#x27;s account</td></tr><tr><td>99.1</td><td>Press release or presentation</td><td>Numbers, outlook and anything not repeated in the body</td></tr></tbody></table></div>
+    <p>Parts of some agreements may be redacted, which the filing should indicate. Do not guess what was removed.</p>
+    <h3>Minute ten: the note</h3>
+    <p>Write five lines while the filing is open: the event, the date, the item numbers, what it means for your relationship, and the next step with an owner and date. Include the link. A note that says &quot;interesting, keep an eye on it&quot; helps nobody.</p>
+    <figure class="article-figure"><img src="images/image6.png" alt="MOT guide illustration" loading="lazy"></figure>
+    <p><em>A fixed reading order makes quick reviews consistent across a team.</em></p>
+    <h3>A worked example</h3>
+    <p>For example, suppose you manage an account with a mid-sized equipment company, and your reader shows a new 8-K. The cover gives an event date four business days earlier. The filing lists Item 2.05 and Item 9.01.</p>
+    <p>Item 2.05 tells you the company committed to an exit or disposal plan expected to produce material charges. You read for the course of action, the expected completion date and the estimated costs. The exhibit is a press release, which says one product line will be discontinued.</p>
+    <p>Your question is narrow: does your contract support that product line? If it does, you call your contact this week, review the termination clause and adjust the forecast. If it does not, you record the filing, note that budgets may tighten, and check again after the next quarterly report. Either way the decision took minutes, and it rests on text you can cite.</p>
+    <h3>Follow the promise of an amendment</h3>
+    <p>Some filings say that a detail is not yet determined and will be reported later. This happens with cybersecurity impact, cost estimates and compensation arrangements, among others. Acquired-business financial statements may also follow by amendment. Put a reminder on your calendar. The second filing is often where the number you wanted finally appears.</p>
+    <h3>Connect the 8-K to the periodic reports</h3>
+    <p>An 8-K describes a moment. The next 10-Q or 10-K can show its effect on results, liquidity and risk factors. When an event is significant, note when the next report is due. A guide to <a href="https://edgarscout.com/guides/sec-filing-deadlines/">SEC filing deadlines</a> helps you estimate that window, which depends on the company&#x27;s filer status and fiscal calendar.</p>
+    <h2>Questions to Ask for Each High-Priority Item</h2>
+    <p>An item number tells you where to look. These questions tell you what to look for. Use them as prompts, and write &quot;not stated&quot; when the filing does not answer one. A gap is worth knowing about, and it often becomes the first thing you ask the company.</p>
+    <h3>Material agreements signed or ended</h3>
+    <p>For Items 1.01 and 1.02, find out who the other party is, what the agreement does and when it took effect or ended. Then ask the questions that connect it to you. Does the new agreement give a lender security over assets you rely on? Does it restrict payments, purchases or new debt? Does a merger agreement set conditions that could delay or cancel the deal? If an agreement ended, did it expire, was it terminated by one side, or was it replaced by something else?</p>
+    <p>Not every important contract appears here. The item covers material definitive agreements outside the ordinary course of business. A large purchase order that is routine for the company may never be reported, even if it is the most important order your own business has.</p>
+    <h3>Bankruptcy or receivership</h3>
+    <p>For Item 1.03, note the court, the proceeding and the date reported. Then move from the filing to the people who handle it. Your legal team needs to know before anyone sends a demand, stops a shipment or offsets an amount, because court proceedings can restrict what creditors and counterparties may do. Gather your open invoices, purchase orders, contracts and any property of yours held at the company&#x27;s sites. The 8-K starts that work, and the court record carries it forward.</p>
+    <h3>Accelerated or increased obligations</h3>
+    <p>For Item 2.04, identify the triggering event, the agreement involved, the amount and what the lender or holder may now demand. Look for whether the company reports a waiver, a forbearance period or talks with the lender. Check whether other obligations could be affected too. Then compare the amount with the cash and borrowing capacity described in the latest periodic report, keeping in mind that those figures describe an earlier date.</p>
+    <h3>Auditor changes</h3>
+    <p>For Item 4.01, find out whether the accountant resigned, declined to stand for reappointment or was dismissed, and whether a new firm has been engaged. Read what the filing says about disagreements and reportable events, and open the former auditor&#x27;s letter when it is filed as Exhibit 16.1. A change with no disagreements and a letter that agrees with the company is a very different document from one that describes a dispute. Read before you assume either.</p>
+    <h3>Non-reliance on earlier financial statements</h3>
+    <p>For Item 4.02, record which periods are affected, what the error concerns, who reached the conclusion and whether an amount is estimated. If you used those statements to set a credit limit, approve a supplier or support a valuation, list each place you used them. You may need to rework the figures when restated numbers arrive. Until then, treat the old ones as unreliable for the affected periods, which is what the company itself has told you.</p>
+    <h3>Officer and director changes</h3>
+    <p>For Item 5.02, identify the role before the name. A principal financial officer leaving has different implications from a director joining. Check the effective date, whether a successor is named, whether the appointment is interim and whether the company describes a disagreement or a removal for cause. Then ask what the person did for your relationship: approved contracts, sponsored a project, signed certifications or held the key supplier relationship.</p>
+    <h3>Exit plans and impairments</h3>
+    <p>For Items 2.05 and 2.06, find the activity or asset affected, the expected timing and the estimated charges. Charges are accounting measures, and a large one does not necessarily mean a large cash payment, so read which part is expected to involve cash. Then ask the operational question. Is the affected plant, product or unit one you buy from or sell to?</p>
+    <h3>Acquisitions, dispositions and control changes</h3>
+    <p>For Items 2.01 and 5.01, identify what moved and who now controls it. An 8-K under Item 2.01 reports completion, so the deal has already closed. If an earlier agreement was reported under Item 1.01, read that filing too. Check your contract for assignment and change-of-control clauses, confirm where invoices and notices should now go, and be alert to payment instruction changes. Verify any new bank details through a contact you already trust, because news of a deal can give fraudsters a convincing story.</p>
+    <h2>Three Scenarios From Alert to Action</h2>
+    <p>The following situations are hypothetical. They show how the same method works for a supplier, a customer and a holding, including the cases where the right answer is to wait.</p>
+    <h3>A supplier with a lender problem</h3>
+    <p>For example, suppose you buy a molded part from a small public company and have no second source. Your feed shows an 8-K listing Items 2.04 and 9.01. The text says an event of default under a credit agreement allows the lender to accelerate the debt, and that the company is in discussions about a waiver.</p>
+    <p>You place this in the top tier. The same day, procurement counts weeks of stock on hand and finance checks any deposits or tooling payments. You ask the supplier for a call, and you phrase the request around your need for continuity instead of accusing them of anything. Within a week, engineering estimates how long a second source would take to qualify.</p>
+    <p>The filing does not say the supplier will fail. A waiver may follow and business may continue. Your actions are proportionate either way: extra stock and a qualified alternative cost something, but far less than an unplanned line stoppage. You diary the next quarterly report and watch for another 8-K.</p>
+    <h3>A customer whose sponsor is leaving</h3>
+    <p>For example, suppose you sell software to a public company and your renewal is four months away. A new 8-K under Item 5.02 reports that the chief information officer, a named executive officer in this case, will step down next month. The filing gives the fact and the date and little else.</p>
+    <p>There is no sign of distress, and the filing does not ask you to interpret one. Your risk is relational. You list who else at the customer knows the value of your product, gather evidence of results and arrange introductions before the departure. You avoid mentioning the filing clumsily. A simple question about how priorities will be handled during the transition is enough.</p>
+    <p>Two months later a second 8-K names a successor. You add the name to the account plan and note any previous employers disclosed in the filing, since those may tell you which tools the person knows.</p>
+    <h3>A holding with a quiet restatement</h3>
+    <p>For example, suppose you follow a company because of its steady margins. On a Friday your weekly batch includes what you expect to be routine items, but one filing lists Item 4.02. It says the statements for two quarters should no longer be relied upon because of an error in how certain costs were recorded.</p>
+    <p>This filing should not have waited until Friday, and that is the first lesson: the triage rule needs non-reliance in the same-day tier. The second step is to list which of your assumptions used the affected figures. You mark them unverified, read for any stated estimate, and check for an auditor change or officer departure in the surrounding weeks. You do not invent the restated numbers. You wait for them, and your note says what you do not yet know.</p>
+    <h3>What the three have in common</h3>
+    <p>In each case the filing supplied a fact and a date, and the reader supplied the connection to their own exposure. None required a prediction. Each produced an owner, an action and a follow-up, and each left open questions that were written down instead of guessed.</p>
+    <h2>Workflows by Role</h2>
+    <p>The same feed serves different jobs. Pick the version closest to yours and trim it.</p>
+    <h3>Account managers</h3>
+    <p>Your aim is no surprises before a renewal, quarterly review or collection decision.</p>
+    <ul>
+    <li>Daily: check feeds for your critical accounts, usually a few minutes.</li>
+    <li>On Item 5.02: find out whether the person leaving is in your approval chain.</li>
+    <li>On Items 1.03 or 2.04: tell finance and legal before sending anything to the customer.</li>
+    <li>On Item 1.01 with a merger agreement: map which contacts and contracts could move.</li>
+    <li>Before any major meeting: scan the last six months of 8-Ks.</li>
+    </ul>
+    <p>Be careful how you use what you read. A public filing is fair to reference, but a customer contact may not be able to discuss it, and may be the subject of it. Ask about your own work together and let them raise the rest.</p>
+    <h3>Procurement and supply chain teams</h3>
+    <p>Your aim is continuity. Tie every alert level to an action you have already agreed.</p>
+    <div class="table-wrap"><table><thead><tr><th><strong>Signal</strong></th><th><strong>First action</strong></th><th><strong>Within a week</strong></th></tr></thead><tbody><tr><td>Bankruptcy or receivership</td><td>Involve legal and check open orders</td><td>Activate the backup sourcing plan</td></tr><tr><td>Acceleration or default event</td><td>Review exposure and prepayments</td><td>Ask the supplier about continuity</td></tr><tr><td>Exit or disposal plan</td><td>Identify affected sites and parts</td><td>Request a written supply commitment</td></tr><tr><td>Change of control</td><td>Read assignment clauses in your contract</td><td>Confirm contacts and terms</td></tr><tr><td>Material cyber incident</td><td>Notify your security team</td><td>Review connections and data shared</td></tr></tbody></table></div>
+    <p>Prepayments, tooling you own at their site and consigned inventory deserve their own notes on the watchlist. They change how quickly you need to move.</p>
+    <h3>Investment analysts</h3>
+    <p>Your aim is to notice when a fact behind your view has changed. For each holding, write down three or four assumptions, such as stable management, access to credit or a key partnership. Then map 8-K items to them. An alert matters when it touches an assumption.</p>
+    <p>On results days, read the Item 2.02 exhibit and compare the definitions of any non-GAAP measures with the prior quarter. Watch Item 8.01, where companies report many developments at their own option. Keep a filing diary so that you can see what was known and when.</p>
+    <h3>Credit and risk teams</h3>
+    <p>You may need evidence that monitoring happened. Keep a log with the company, filing link, items, reviewer, review date and decision, including &quot;no action.&quot; Review the list itself each quarter, since customers change, suppliers get acquired and companies stop filing.</p>
+    <h3>A one-person version</h3>
+    <p>If you are alone, use three rules. Watch no more than ten critical companies closely. Check at the same time each business day. Read in full only when the items are 1.03, 1.05, 2.04, 4.01, 4.02, 5.01 or a senior officer change, and batch everything else to Friday.</p>
+    <h2>Turn Alerts Into Decisions</h2>
+    <p>A monitoring system succeeds when someone does something different because of it. That needs thresholds and owners.</p>
+    <h3>Set three tiers</h3>
+    <div class="table-wrap"><table><thead><tr><th><strong>Tier</strong></th><th><strong>Typical triggers</strong></th><th><strong>Response time</strong></th><th><strong>Who hears</strong></th></tr></thead><tbody><tr><td>Act today</td><td>1.03, 2.04, 4.02, 5.01, 1.05 at a connected supplier</td><td>Same business day</td><td>Owner, manager and legal or security as needed</td></tr><tr><td>Review this week</td><td>1.01, 1.02, 2.01, 2.05, 2.06, 3.01, 4.01, 5.02</td><td>Within five business days</td><td>Owner</td></tr><tr><td>Batch</td><td>2.02, 7.01, 8.01, 5.03, 5.07</td><td>Weekly</td><td>Owner, in a summary</td></tr></tbody></table></div>
+    <p>Change the table to fit your exposure. A chief executive departure at your largest customer belongs in the top tier even though Item 5.02 sits in the middle. Results under Item 2.02 move up when you are already worried about payment.</p>
+    <figure class="article-figure"><img src="images/image7.png" alt="MOT guide illustration" loading="lazy"></figure>
+    <p><em>A starting rule. Raise or lower items to match your own exposure.</em></p>
+    <h3>Write the message so it travels well</h3>
+    <p>An internal alert should be readable on a phone. Use this shape: company and relationship, what was reported and on what date, the item numbers, why it matters to us, what we are doing, and the link. Keep the company&#x27;s wording for the facts, and label your interpretation as yours.</p>
+    <p>For example: &quot;Supplier of our housings reported a completed sale of assets under Item 2.01. We do not yet know whether our parts move with the sale. Procurement will confirm by Friday. Filing link follows.&quot;</p>
+    <p>That message states what is known and what is not. It does not announce a crisis, and it does not hide the open question.</p>
+    <p>Before you send the weekly summary, read it as the recipient would. Each line should answer what changed, why it matters and whether anything is needed from them. If a line answers none of the three, leave it in the log and take it out of the message. A short summary that people finish is more useful than a complete one they skip, and the log still holds every detail for anyone who asks.</p>
+    <h3>Avoid overreaction</h3>
+    <p>A filing is one input. Before changing credit terms, halting orders or selling anything, check the exhibits, the latest periodic report and your own data. Talk to the company where that is appropriate. Some alarming headings turn out to describe routine matters, such as an officer retiring on a long-planned schedule.</p>
+    <p>Also respect boundaries. Public filings are public. Anything a contact tells you privately may not be, and trading on material nonpublic information raises serious legal issues. If you receive information that seems to fall into that category, stop and talk to your compliance or legal team.</p>
+    <h3>Review the system every quarter</h3>
+    <p>Ask four questions. Did anything surprise us that was filed? Did we receive alerts we never used? Is any feed silent that should not be? Has our exposure changed? Fix the answers right away. A watchlist untouched for a year is probably wrong.</p>
+    <h2>Handle the Situations That Break Simple Rules</h2>
+    <p>A clean rule covers most filings. A handful of situations need extra thought, and it is easier to decide how you will treat them before they happen.</p>
+    <h3>A burst of results releases</h3>
+    <p>Many companies report results in the same few weeks each quarter, so your feeds fill with Item 2.02 filings at once. Do not let the volume bury something serious. First scan every new filing for item numbers in the top tier. Then look for results filings that carry a second item, such as a departure or an exit plan announced alongside the numbers. Read the remaining releases in order of your exposure.</p>
+    <p>A results release can contain news that has no separate item on the cover, such as a lower outlook or the loss of a large customer. For critical companies, skim the exhibit even when the item list looks routine.</p>
+    <h3>A company that stops filing</h3>
+    <p>Silence after years of regular reports is a signal to investigate. The company may have been acquired, merged, deregistered or fallen behind. Look back for filings that explain it, including notices related to delisting or deregistration and late-filing notifications on NT forms. Then check whether a successor or parent company now files under a different CIK, and add that filer to your list.</p>
+    <p>Do not simply delete the quiet row. Mark why it went quiet and what replaced it, so that nobody later restores it and waits for news that will not come.</p>
+    <h3>A rumor with no filing</h3>
+    <p>Suppose a colleague hears that a customer is about to be sold. Search the company&#x27;s recent filings, then accept that an empty result settles nothing. Companies are not required to file an 8-K for negotiations that have not produced a reportable event. Record the rumor as unverified, avoid repeating it as fact and keep watching. Your credit and delivery decisions should rest on things you can support.</p>
+    <h3>A name that matches more than one filer</h3>
+    <p>Search results can show several similar names, including old entities, subsidiaries and unrelated businesses. Compare the business address, the industry code, former names and recent forms before you choose. When you cannot tell, check the legal name on your contract and the cover page of a recent annual report. Picking the wrong filer creates the most dangerous kind of monitoring, the kind that looks active and watches nothing you care about.</p>
+    <h3>Two items that point in different directions</h3>
+    <p>A company may announce a new credit facility and a restructuring plan on the same day. One sounds reassuring and the other does not. Resist netting them into a single mood. Record each fact, ask what each changes for you and set the tier by the more serious one. The fuller picture usually appears in the agreement exhibit and the next periodic report.</p>
+    <h2>Build a Company History, Not Just an Alert Stream</h2>
+    <p>An alert tells you what is new. A short history tells you whether it is unusual. For critical names, thirty minutes of background makes every later filing easier to judge.</p>
+    <h3>Read the last twelve months once</h3>
+    <p>Open the company&#x27;s filing list and read the item numbers of every 8-K from the past year. Write one line for each. You are looking for rhythm: earnings releases each quarter, an annual meeting result once a year, a few financing or governance filings. After this exercise, something outside the rhythm stands out without effort.</p>
+    <p>Note anything left unfinished. An agreement announced but not yet completed, a search for a new officer, a disclosed listing deficiency or a cyber incident still under investigation all deserve a follow-up line in your tracker.</p>
+    <h3>Pair events with the next periodic report</h3>
+    <p>When a 10-Q or 10-K arrives, check what it adds to the events you logged. Management&#x27;s discussion may describe the effect on liquidity or results. The risk factors may change. The legal proceedings section may mention a dispute that never appeared in an 8-K. The exhibit list may include agreements that were not attached earlier.</p>
+    <div class="table-wrap"><table><thead><tr><th><strong>Where to look</strong></th><th><strong>What it can add</strong></th><th><strong>When it helps most</strong></th></tr></thead><tbody><tr><td>Liquidity discussion</td><td>Cash, debt and funding plans</td><td>After debt, default or exit plan filings</td></tr><tr><td>Risk factors</td><td>New or expanded concerns</td><td>After cyber, supply or legal events</td></tr><tr><td>Subsequent events note</td><td>Developments after the period ended</td><td>When an event is close to a quarter end</td></tr><tr><td>Controls and procedures</td><td>Weaknesses in controls</td><td>After auditor changes or non-reliance</td></tr><tr><td>Exhibit index</td><td>Agreements not previously attached</td><td>After a material agreement</td></tr></tbody></table></div>
+    <p>You do not need the whole report. Go to the sections that connect to your open questions.</p>
+    <h3>Keep a one-page company card</h3>
+    <p>For each critical company, keep the basics on one page: the CIK, your exposure, the fiscal year end, the officers who matter to you, open items from filings and the date of the last review. When a colleague takes over, this page saves them from rebuilding the story. When an urgent filing lands, it tells you within seconds how much of your business is involved.</p>
+    <h2>Backstops for What Feeds Miss</h2>
+    <p>A feed watches the companies you chose. Some warnings come from elsewhere.</p>
+    <h3>Search filing text for your own names</h3>
+    <p>Another company&#x27;s filing may mention your customer or supplier: a lender, a partner, a competitor or an acquirer. EDGAR full-text search looks inside filing documents from 2001 onward. You can <a href="https://edgarscout.com/full-text-search/">search filing text for a company name or phrase</a> and narrow by date. Put exact names in double quotes.</p>
+    <figure class="article-figure"><img src="images/image8.png" alt="MOT guide illustration" loading="lazy"></figure>
+    <p><em>A phrase search returns filings of many types, so check the form label on each card before drawing conclusions.</em></p>
+    <p>The screenshot shows a search for cybersecurity incident without quotation marks, with more than 10,000 matching filings and a date range from December 2021 to December 2026. The first card is a CORRESP item, meaning correspondence, and the second is an 8-K. A phrase appearing in a document does not mean the company had an incident. It may be a risk factor, a policy description or a letter. Use quotes, add a company name and read the context.</p>
+    <h3>Run a weekly sweep</h3>
+    <p>Once a week, for each critical company, look at the full filing list, not only 8-Ks. Several other filings can carry early signals.</p>
+    <div class="table-wrap"><table><thead><tr><th><strong>Filing</strong></th><th><strong>What it can signal</strong></th><th><strong>Why the 8-K feed misses it</strong></th></tr></thead><tbody><tr><td>NT 10-K or NT 10-Q</td><td>A periodic report will be late</td><td>It is a different form type</td></tr><tr><td>10-Q or 10-K</td><td>Liquidity concerns, risk factors or legal matters</td><td>Periodic report, not a current report</td></tr><tr><td>SC 13D or Schedule 13D</td><td>A holder with a significant stake and possible plans</td><td>Filed by the investor</td></tr><tr><td>Form 4</td><td>Insider transactions</td><td>Filed for insiders, not as a company event report</td></tr><tr><td>DEF 14A</td><td>Pay, board and voting matters</td><td>Proxy statement</td></tr></tbody></table></div>
+    <p>You do not need to read them all. Notice the unusual one. A late-filing notice from a supplier that has always been on time deserves a look.</p>
+    <h3>Catch up after an absence</h3>
+    <p>When you return from leave, do not rely on unread counts. Open each critical company&#x27;s filing history and read back to the last filing date in your spreadsheet. Update the field. This is the simplest way to close gaps left by a broken reader, an expired subscription or a feed window that moved on.</p>
+    <h3>Know when to use something else</h3>
+    <p>Free feeds suit a modest watchlist and a human reviewer. You may need more if you follow hundreds of companies, need item-level routing, must prove complete capture or need to cover private firms. Options include building software against SEC data within its access rules, or buying a monitoring service. Decide from your requirements, and test any product against filings you already know about.</p>
+    <h2>Make Monitoring Survive Vacations and Handovers</h2>
+    <p>A system that depends on one attentive person works until that person is busy. A few plain habits keep it running without adding much work.</p>
+    <h3>Keep a shared filing log</h3>
+    <p>Use one shared sheet with a row for every filing reviewed. Record the company, the filing date, the items, a link, the reviewer, the decision and any follow-up date. Entries marked &quot;no action&quot; matter as much as the rest, because they show the filing was seen. The log also answers the question managers ask after a surprise: did we have this, and what did we decide?</p>
+    <div class="table-wrap"><table><thead><tr><th><strong>Log field</strong></th><th><strong>Example of what to write</strong></th></tr></thead><tbody><tr><td>Company and relationship</td><td>Sole-source packaging supplier, Critical</td></tr><tr><td>Filing</td><td>8-K with the items listed and a link</td></tr><tr><td>Decision</td><td>No action, review this week, or act today</td></tr><tr><td>Reason</td><td>One sentence tied to your exposure</td></tr><tr><td>Follow-up</td><td>Name and date, or none</td></tr></tbody></table></div>
+    <p>The log also shows you where the system is weak. If most entries say no action, your tiers may be too generous or your list may include companies with little exposure. If follow-ups are often overdue, the owners have too many names. If a problem reached you from a phone call first, note whether a filing existed and why it was missed. Each of those answers points to one specific change, which is easier to make than a general promise to watch more closely.</p>
+    <h3>Assign an owner and a backup</h3>
+    <p>Every critical company needs a named owner and a backup. Before leave, the owner sends the backup the watchlist rows, open follow-ups and any expected filings, such as a promised amendment. On return, the owner reads the log instead of hunting through a feed reader.</p>
+    <p>If you share a team reader, decide what &quot;read&quot; means. A practical rule is that nobody marks an entry read until the log has a row for it.</p>
+    <h3>Run a short monthly check</h3>
+    <p>Once a month, pick two feeds and compare them with the companies&#x27; filing histories. Confirm that owners are still in their roles. Remove companies with whom the relationship has ended and add new large customers and suppliers. Ask the people closest to the accounts whether anything happened that filings did not show. That answer tells you where you need a second source of information.</p>
+    <h3>Connect it to existing meetings</h3>
+    <p>Do not create a new meeting for this. Add a standing five-minute item to the pipeline, supplier or portfolio meeting you already hold. Cover only new top-tier events, overdue follow-ups and any feed problems. If there is nothing, say so and move on. A short, regular slot keeps the habit alive far better than an ambitious monthly review that gets cancelled.</p>
+    <h2>Common Mistakes and How to Avoid Them</h2>
+    <p>Most failures are ordinary. Check your setup against this list.</p>
+    <h3>Setup mistakes</h3>
+    <ul>
+    <li><strong>Watching the brand instead of the filer:</strong> confirm the CIK and the legal entity.</li>
+    <li><strong>Assuming every company files 8-Ks:</strong> mark private firms, funds and foreign private issuers.</li>
+    <li><strong>Never testing the feed:</strong> compare it with the filing history on the day you subscribe.</li>
+    <li><strong>Saving a web page address:</strong> make sure the address ends with the Atom output setting.</li>
+    <li><strong>One person&#x27;s private reader:</strong> give coverage a backup.</li>
+    </ul>
+    <h3>Reading mistakes</h3>
+    <ul>
+    <li><strong>Reading the headline only:</strong> open the item text and exhibits.</li>
+    <li><strong>Treating the filing date as the event date:</strong> check the cover.</li>
+    <li><strong>Ignoring amendments:</strong> an 8-K/A may carry the missing number.</li>
+    <li><strong>Assuming no filing means no problem:</strong> materiality thresholds and coverage gaps are real.</li>
+    <li><strong>Judging by one item number:</strong> Item 5.02 and Item 8.01 cover very different situations.</li>
+    </ul>
+    <h3>Process mistakes</h3>
+    <ul>
+    <li><strong>Watching too many names:</strong> move low-exposure companies to a slower tier.</li>
+    <li><strong>Alerting everyone:</strong> send the top tier to people who can act.</li>
+    <li><strong>No record of &quot;no action&quot;:</strong> log it, so the next reviewer knows it was seen.</li>
+    <li><strong>Never pruning:</strong> review the list each quarter.</li>
+    </ul>
+    <p>A useful rule of thumb: if your team has started ignoring alerts, the problem is the volume or the threshold, not the people. Cut the list or raise the bar until each alert is worth opening.</p>
+    <h3>A thirty-day setup plan</h3>
+    <div class="table-wrap"><table><thead><tr><th><strong>Week</strong></th><th><strong>Task</strong></th><th><strong>Done when</strong></th></tr></thead><tbody><tr><td>1</td><td>List critical companies and find their CIKs</td><td>Every name is marked covered or not covered</td></tr><tr><td>2</td><td>Subscribe and test feeds</td><td>Each feed shows the latest known 8-K</td></tr><tr><td>3</td><td>Agree tiers, owners and message format</td><td>One page that everyone has read</td></tr><tr><td>4</td><td>Review alerts received and adjust</td><td>Noise removed and gaps assigned</td></tr></tbody></table></div>
+    <p>Start small. Five companies watched reliably are worth more than fifty that nobody checks.</p>
+    <h3>Know the terms</h3>
+    <div class="table-wrap"><table><thead><tr><th><strong>Term</strong></th><th><strong>Meaning</strong></th></tr></thead><tbody><tr><td>Accession number</td><td>The unique identifier EDGAR gives a submission</td></tr><tr><td>Atom feed</td><td>A machine-readable list of entries that a feed reader can follow</td></tr><tr><td>CIK</td><td>Central Index Key, the SEC&#x27;s identifier for a filer</td></tr><tr><td>Current report</td><td>Form 8-K, used to report specified events</td></tr><tr><td>Exhibit</td><td>A document attached to a filing</td></tr><tr><td>Foreign private issuer</td><td>A non-U.S. company meeting SEC criteria, which uses Forms such as 6-K and 20-F</td></tr><tr><td>Periodic report</td><td>A scheduled report such as a 10-Q or 10-K</td></tr><tr><td>Material</td><td>Important enough that a reasonable investor would consider it significant</td></tr></tbody></table></div>
+    <p>The legal basis for current reporting by many companies sits in <a href="https://www.ecfr.gov/current/title-17/chapter-II/part-240/section-240.13a-11">Exchange Act Rule 13a-11</a>, with a parallel rule for companies reporting under Section 15(d). You rarely need the rule itself, but it is the place to start if a legal question arises.</p>
+    <h2>About the Tools in This Guide</h2>
+    <p>This post refers to EDGARScout, an independent free tool that reads public SEC data and is not affiliated with the SEC. It does not send email alerts, keep accounts or give investment advice. This guide is general information, not legal or investment advice, so confirm important points in the filing itself and with a qualified professional.</p>
+    <h2>Frequently Asked Questions</h2>
+    <h3>How can I get notified of new SEC filings for a specific company?</h3>
+    <p>Find the company&#x27;s CIK, build or copy its EDGAR Atom feed address, and add it to a feed reader that SEC.gov accepts. Test it against a known filing. You can also check what subscription options the SEC currently offers on its own site. The key is to verify that entries actually arrive.</p>
+    <h3>Is there a free way to monitor 8-K filings?</h3>
+    <p>Yes. SEC filings and EDGAR feeds are free to access. Your costs are the time to set up a watchlist, review entries and decide what to do. Some feed readers charge for features or faster refreshing, so check the terms of the one you choose.</p>
+    <h3>How quickly does a company have to file an 8-K?</h3>
+    <p>Generally within four business days after the event. Some items differ, including Item 1.05, which runs from the company&#x27;s materiality determination, and disclosures made solely under Regulation FD. Read the form&#x27;s instructions for the item you care about.</p>
+    <h3>Why does my EDGAR feed show an error or stay empty?</h3>
+    <p>Common causes are a truncated address, a wrong CIK, no filings of the chosen type, or SEC.gov refusing the reader&#x27;s requests because the reader does not identify itself as the SEC asks. Open the address and the company&#x27;s filing history, then compare.</p>
+    <h3>Does the EDGARScout RSS page send email alerts?</h3>
+    <p>No. It shows one company&#x27;s recent filings on screen and provides a link to the SEC&#x27;s raw Atom feed. It does not store a watchlist, refresh by itself or send notifications. You subscribe to the feed in your own reader if you want ongoing monitoring.</p>
+    <h3>Will an 8-K filter catch amendments?</h3>
+    <p>In the SEC&#x27;s company feed, a type filter of 8-K uses prefix matching and includes 8-K/A. In the on-screen list on the EDGARScout page, choosing 8-K shows only the exact form type, so choose All Filings if you want to see amendments there.</p>
+    <h3>Can I monitor a private company this way?</h3>
+    <p>Usually not through 8-Ks. A private company with no SEC reporting obligation does not file them, although it may file other things, such as a notice of an exempt offering. Use other sources, and note the gap on your watchlist so no one reads silence as reassurance.</p>
+    <h3>What should I watch for a foreign supplier or customer?</h3>
+    <p>If it is a foreign private issuer registered with the SEC, watch Form 6-K and its annual report, often Form 20-F or 40-F. Form 6-K does not use 8-K item numbers, so you have to open each one and read the subject.</p>
+    <h3>Which 8-K items are the most urgent?</h3>
+    <p>It depends on your relationship. For most customers and suppliers, start with bankruptcy under Item 1.03, acceleration events under Item 2.04, non-reliance under Item 4.02 and changes of control under Item 5.01. Add Item 1.05 for connected vendors and Item 5.02 for key people.</p>
+    <h3>How many companies can one person monitor?</h3>
+    <p>There is no official number. It depends on how often the companies file and how deeply you read. Begin with 5 to 15 critical names, measure the time for two weeks, and adjust. Stop adding when reviews begin to slip.</p>
+    <h3>Do I need to read the whole filing?</h3>
+    <p>Not always. Read the cover and every item, then open the exhibits that relate to your question. For top-tier events, read everything, because a single clause in an agreement can change the answer.</p>
+    <h3>What is the difference between an RSS feed and an Atom feed here?</h3>
+    <p>They are two formats for the same job, which is listing new entries for a reader to collect. EDGAR&#x27;s company search feeds are Atom, although many people call them RSS. Most feed readers accept either one, so you can paste the address and let the reader work it out. The difference matters mainly if you write software that expects one structure.</p>
+    <h2>Conclusion</h2>
+    <p>Finding out late about a customer, supplier or holding is usually preventable after the filing exists. The fix is modest. Identify each company by CIK, confirm that it actually files the reports you expect, subscribe to feeds and test them, and agree in advance which item numbers call for action today, this week or later.</p>
+    <p>Keep the limits in view. An 8-K can follow the event by several business days. Private companies may file nothing. Materiality thresholds leave things out. A feed reader can fail quietly. Weekly sweeps, full-text searches and your own payment and delivery signals cover some of that space, and none of them covers all of it.</p>
+    <p>Today, pick the five companies whose bad news would hurt you most. Find their CIKs, check their latest 8-Ks and put a name beside each one. That small list is the start of never again hearing about a filing from someone else.</p>
+  </main>
+</body>
+</html>
